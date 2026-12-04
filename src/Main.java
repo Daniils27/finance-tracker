@@ -4,6 +4,7 @@ import java.util.Scanner;
 import java.util.List;
 
 public class Main {
+    static long nextId = 1;
     static void showAllTransactions(TransactionService service){
         List<Transaction> all = service.getAllTransactions();
         if(all.isEmpty()){
@@ -28,24 +29,60 @@ public class Main {
         System.out.printf("Balance:  %.2f%n", service.getBalance());
     }
 
+    static void addTransactionFromInput(TransactionService service, Scanner sc){
+        System.out.print("Type of transaction (1. Income; 2. Expense): ") ;
+        int type = Integer.parseInt(sc.nextLine().trim());
+        TransactionType transactionType;
+        switch (type){
+            case 1:
+                transactionType = TransactionType.INCOME;
+                break;
+            case 2:
+                transactionType = TransactionType.EXPENSE;
+                break;
+            default:
+                System.out.println("wrong option");
+                return;
+        }
+        BigDecimal amount;
+        try{
+            System.out.print("Amount: ");
+            String text = sc.nextLine().trim();
+            amount = new BigDecimal(text);
+            if (amount.compareTo(BigDecimal.ZERO) <= 0){
+                System.out.println("The amount must be positive");
+                return;
+            }
+        }
+        catch(NumberFormatException e){
+            System.out.println("Invalid amount");
+            return;
+        }
+
+        String category;
+        System.out.print("Category: ");
+        category = sc.nextLine().trim();
+        if(category.isEmpty()){
+            System.out.println("category can not be empty");
+            return;
+        }
+
+        String description;
+        System.out.print("Description: ");
+        description = sc.nextLine().trim();
+
+        try {
+            Transaction t = new Transaction(nextId++, amount, transactionType, category, description, LocalDate.now());
+            service.addTransaction(t);
+            System.out.println("Transaction added");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+
+
+    }
+
     public static void main(String[] args){
-
-        Transaction salary = new Transaction(
-                1,
-                new BigDecimal("1000.00"),
-                TransactionType.INCOME,
-                "SALARY",
-                "October salary",
-                LocalDate.now());
-
-        Transaction t = new Transaction(
-            1,
-                new BigDecimal("25.50"),
-                TransactionType.EXPENSE,
-                "FOOD",
-                "Lunch",
-                LocalDate.now());
-
        TransactionService service = new TransactionService();
 
        Scanner sc = new Scanner(System.in);
@@ -59,6 +96,7 @@ public class Main {
                cmd = Integer.parseInt(input.trim());
                switch (cmd){
                     case 1:
+                        addTransactionFromInput(service, sc);
                         break;
                     case 2:
                         showAllTransactions(service);
