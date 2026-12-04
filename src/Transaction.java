@@ -33,7 +33,7 @@ public class Transaction {
             return category;
     }
     public String getDescription() {
-        return description;
+            return description;
     }
     public LocalDate getDate() {
         return date;

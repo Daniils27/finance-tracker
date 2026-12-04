@@ -24,5 +24,7 @@ public class Main {
         service.addTransaction(salary);
         service.addTransaction(t);
         System.out.println(service.getBalance());
+        System.out.println(service.getTotalExpenses());
+        System.out.println(service.getTotalIncome());`
     }
 }
