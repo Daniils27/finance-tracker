@@ -5,6 +5,7 @@ import java.util.List;
 
 public class Main {
     static long nextId = 1;
+
     static void showAllTransactions(TransactionService service){
         List<Transaction> all = service.getAllTransactions();
         if(all.isEmpty()){
@@ -82,6 +83,23 @@ public class Main {
 
     }
 
+    static void deleteTransactionFromInput(TransactionService service, Scanner sc){
+        try{
+            System.out.print("ID: ");
+            long id = Long.parseLong(sc.nextLine().trim());
+            if(service.deleteTransaction(id)){
+                System.out.println("Transaction deleted");
+            }
+            else{
+                System.out.println("No transaction with ID" + id + " found");
+            }
+        }
+        catch (NumberFormatException e){
+            System.out.println("ID must be a number");
+        }
+
+    }
+
     public static void main(String[] args){
        TransactionService service = new TransactionService();
 
@@ -90,7 +108,7 @@ public class Main {
        while(cmd != 0){
            try{
                System.out.println("=== Personal Finance Tracker ===");
-               System.out.println("1. Add transaction\n" + "2. Show all transactions\n" + "3. Show income, expenses and balance\n" + "0. Exit");
+               System.out.println("1. Add transaction\n" + "2. Show all transactions\n" + "3. Show income, expenses and balance\n" + "4. Delete transaction\n" + "0. Exit");
                System.out.print("Choose an option: ");
                String input = sc.nextLine();
                cmd = Integer.parseInt(input.trim());
@@ -103,6 +121,9 @@ public class Main {
                         break;
                     case 3:
                         showIncExpBal(service);
+                        break;
+                    case 4:
+                        deleteTransactionFromInput(service, sc);
                         break;
                     case 0:
                         System.out.println("Goodbye!");

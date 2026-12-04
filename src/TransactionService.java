@@ -33,4 +33,15 @@ public class TransactionService {
         return getTotalIncome().subtract(getTotalExpenses());
     }
 
+    boolean deleteTransaction(long id){
+        for(Transaction t : transactions){
+            if(t.getId() == id){
+                transactions.remove(t);
+                return true;
+            }
+
+        }
+        return false;
+    }
+
 }
