@@ -1,4 +1,5 @@
 import java.math.BigDecimal;
+import java.sql.SQLOutput;
 import java.time.LocalDate;
 import java.util.Scanner;
 import java.util.List;
@@ -100,6 +101,85 @@ public class Main {
 
     }
 
+    static void editTransactionFromInput(TransactionService service, Scanner sc){
+          try{
+              System.out.print("ID: ");
+              long id = Long.parseLong(sc.nextLine().trim());
+
+              Transaction old = service.getTransactionById(id);
+              if (old == null) {
+                  System.out.println("No transaction with ID " + id + " found");
+                  return;
+              }
+
+              TransactionType transactionType = old.getType();
+              System.out.println("Current Transaction Type: " + transactionType);
+              System.out.print("New Transaction Type (1. Income; 2. Expense): ");
+              String type = sc.nextLine().trim();
+
+              switch(type){
+                  case "":
+                      break;
+                  case "1":
+                      transactionType = TransactionType.INCOME;
+                      break;
+                  case "2":
+                      transactionType = TransactionType.EXPENSE;
+                      break;
+                  default:
+                      System.out.println("Wrong option.");
+                      return;
+              }
+
+              BigDecimal amount = old.getAmount();
+              try{
+                  System.out.println("Current amount: " + amount);
+                  System.out.print("New amount: ");
+                  String inputAmount = sc.nextLine().trim();
+                  if(!inputAmount.isEmpty()){
+                      amount = new BigDecimal(inputAmount);
+                      if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                          System.out.println("The amount must be positive");
+                          return;
+                      }
+                  }
+              }
+              catch (NumberFormatException e) {
+                  System.out.println("Input is invalid");
+                  return;
+              }
+
+              String category = old.getCategory();
+              System.out.println("Current category: " + category);
+              System.out.print("New category: ");
+              String inputCategory = sc.nextLine().trim();
+              if (!inputCategory.isEmpty()){
+                  category = inputCategory;
+              }
+
+              String description = old.getDescription();
+              System.out.println("Current description: " + description);
+              System.out.print("New description: ");
+              String inputDescription = sc.nextLine().trim();
+              if(!inputDescription.isEmpty()){
+                  description = inputDescription;
+              }
+
+              try {
+                  Transaction t = new Transaction(old.getId(), amount, transactionType, category, description, old.getDate());
+                  if (service.updateTransaction(t)) {
+                      System.out.println("Transaction updated");
+                  }
+              } catch (IllegalArgumentException e) {
+                  System.out.println("Error: " + e.getMessage());
+              }
+
+          }
+          catch(NumberFormatException e){
+              System.out.println("ID must be a number");
+          }
+    }
+
     public static void main(String[] args){
        TransactionService service = new TransactionService();
 
@@ -108,7 +188,7 @@ public class Main {
        while(cmd != 0){
            try{
                System.out.println("=== Personal Finance Tracker ===");
-               System.out.println("1. Add transaction\n" + "2. Show all transactions\n" + "3. Show income, expenses and balance\n" + "4. Delete transaction\n" + "0. Exit");
+               System.out.println("1. Add transaction\n" + "2. Show all transactions\n" + "3. Show income, expenses and balance\n" + "4. Delete transaction\n" + "5. Edit transaction\n" + "0. Exit");
                System.out.print("Choose an option: ");
                String input = sc.nextLine();
                cmd = Integer.parseInt(input.trim());
@@ -125,6 +205,8 @@ public class Main {
                     case 4:
                         deleteTransactionFromInput(service, sc);
                         break;
+                    case 5:
+                        editTransactionFromInput(service, sc);
                     case 0:
                         System.out.println("Goodbye!");
                         break;

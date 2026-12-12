@@ -44,4 +44,24 @@ public class TransactionService {
         return false;
     }
 
+    public boolean updateTransaction(Transaction updated){
+        for(int i = 0; i < transactions.size(); i++){
+            if(transactions.get(i).getId() == updated.getId()){
+                transactions.set(i, updated);
+                return true;
+            }
+
+        }
+        return false;
+    }
+
+    public Transaction getTransactionById(long id){
+        for(Transaction t : transactions){
+            if(t.getId() == id){
+                return t;
+            }
+
+        }
+        return null;
+    }
 }
